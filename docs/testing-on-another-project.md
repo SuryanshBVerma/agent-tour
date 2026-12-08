@@ -50,6 +50,10 @@ per workspace, and a new tour replaces the previous one.
   notification appears when the tour is published.
 - **Manually:** run **Agent Tour: Start Tour...**, or click a step in **Explorer → Agent Tours**.
 - **By link:** `code --open-url "vscode://SuryanshBVerma.agent-tour/start?id=<id>"`.
+- **From Claude Code or Copilot CLI:** the skill runs `open-tour.mjs` after publishing. It
+  installs the extension if missing, focuses or opens the project's VS Code window, and starts
+  the tour. To try it by hand from the project root:
+  `node D:/Projects/code-tour/plugins/code-tour/skills/code-tour/scripts/open-tour.mjs`.
 
 Keys while a tour plays: `Alt+]` next, `Alt+[` previous, `Alt+H` show the card again, `Alt+D`
 side-by-side diff, `Esc` stop. The log is in **Output → Agent Tour**.

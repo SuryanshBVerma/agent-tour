@@ -3,6 +3,37 @@
 Record non-obvious decisions and deviations from `implementation-plan.md`, newest first.
 Include the date, the decision, why it was made, and the alternatives considered.
 
+## 2026-12-07: Terminal agents hand the tour to VS Code themselves (v0.2.2)
+- **Goal:** with the Claude Code (or Copilot CLI) plugin, VS Code should be the only
+  prerequisite. The extension is unchanged; everything new is in the skill.
+- **`open-tour.mjs`, a second bundled script**, runs after publishing: it reads the tour id
+  from the workspace's slot (no id or path is passed in), finds `code` (override
+  `AGENT_TOUR_CODE_CLI`, then `PATH`, then default install locations), installs
+  `SuryanshBVerma.agent-tour` with `code --install-extension` if `--list-extensions` lacks
+  it, runs `code <root>`, waits 1.5 s and sends the existing start link.
+- **`code <root>` before `--open-url`.** A start link goes to the last active window, which
+  may have another folder open, and with VS Code closed `--open-url` restores the last
+  session rather than this project. Opening the folder first focuses (or opens) the right
+  window, so the link lands there. The 1.5 s delay (`--delay`) gives a new window time to
+  load; manual check 24 confirms whether it is enough.
+- **Install from the Marketplace, not a bundled .vsix.** The plugin stays small and always
+  gets the current release; the extension's own auto-update keeps it current. The cost is
+  that Cursor, Windsurf and machines that block the Marketplace can't install it this way;
+  the script then points to the .vsix on GitHub Releases. Claude Code's permission prompt for
+  the command is the user's consent, and `--no-install` only reports.
+- **Profiles.** `code --list-extensions` and `--install-extension` act on the Default profile
+  only, so a project that opens in another profile would get a second copy it never loads.
+  The script reads VS Code's folder-to-profile record (`User/globalStorage/storage.json`,
+  `profileAssociations.workspaces` mapped through `userDataProfiles`) and passes
+  `--profile <name>` to the list, install and open calls. That file is internal and may
+  change, so any read or format problem means "Default"; `--profile` overrides it.
+- **Windows:** `code` is `code.cmd`, which Node can run only through `cmd.exe`. Arguments are
+  quoted for `cmd /d /s /c`, and values containing `%`, `"` or line breaks are refused,
+  since cmd expands `%VAR%` even inside quotes. Elsewhere `code` runs with an argument array
+  and no shell.
+- **Copilot Chat inside VS Code keeps the old hand-off** (notification, or the start link
+  when asked); SKILL.md tells the agent which path applies.
+
 ## 2026-10-19: Distribution (v0.2.0): skill bundled in the extension, plus a plugin
 - **Publisher `SuryanshBVerma`** (personal, matching the GitHub account), so the extension ID
   is `SuryanshBVerma.agent-tour`. This was the third ID (after `trivium.agent-tour` and

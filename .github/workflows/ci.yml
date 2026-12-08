@@ -48,8 +48,8 @@ jobs:
       - name: Compile and check the skill's generated files are committed
         run: npm run check:skill
 
-      - name: Validator tests
-        run: node --test skill-src/validate-tour.test.mjs
+      - name: Skill script tests
+        run: node --test skill-src/validate-tour.test.mjs skill-src/open-tour.test.mjs
 
       - name: Extension integration tests (Linux)
         if: runner.os == 'Linux'

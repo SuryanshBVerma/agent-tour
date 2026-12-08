@@ -76,8 +76,11 @@ so Copilot doesn't see it twice.
 
 ### Claude Code or Copilot CLI: add the plugin
 
-Install the extension as above (it plays the tours), then add the skill as a plugin from this
-repository.
+The plugin needs only **VS Code** on the same machine; you don't have to install the extension
+first. After the agent publishes a tour, the skill runs its hand-off script, which installs the
+Agent Tour extension from the Marketplace if it is missing (Claude Code asks before running it),
+focuses the VS Code window that has the project open or opens one, and starts the tour. Add the
+plugin from this repository.
 
 Claude Code, inside a session:
 
@@ -96,7 +99,11 @@ copilot plugin marketplace add SuryanshBVerma/agent-tour
 copilot plugin install code-tour@agent-tour
 ```
 
-The skill's validator needs **Node.js 18 or later** on your `PATH`.
+The skill's scripts need **Node.js 18 or later** on your `PATH`. VS Code has to open the same
+folder the agent works in (normally the Git top level). If `code` is not on your `PATH`, the
+script also looks in VS Code's default install locations. It checks and installs the extension in
+the VS Code profile that folder opens in (pass `--profile` to choose another); set `AGENT_TOUR_CODE_CLI` to the
+command of another build, such as VS Code Insiders.
 
 ### Without a marketplace
 
@@ -193,13 +200,13 @@ workspace with a sample tour.
 |---|---|
 | `extension/src/` | The extension: player, spotlight, cards, store, anchor resolver, tree |
 | `extension/schema/tour.schema.json` | The tour format (canonical) |
-| `extension/skill-src/` | Source of the skill's validator CLI |
-| `plugins/code-tour/` | The skill as a plugin for Claude Code and Copilot CLI; the skill itself is in `skills/code-tour/` (`SKILL.md`, bundled validator, schema copy, examples) |
+| `extension/skill-src/` | Source of the skill's scripts (validator, VS Code hand-off) |
+| `plugins/code-tour/` | The skill as a plugin for Claude Code and Copilot CLI; the skill itself is in `skills/code-tour/` (`SKILL.md`, bundled validator and VS Code hand-off scripts, schema copy, examples) |
 | `.claude-plugin/marketplace.json` | The plugin marketplace this repository serves |
 | `docs/` | Implementation plan, decision log, manual test checklists |
 
-`plugins/code-tour/skills/code-tour/scripts/validate-tour.mjs` is **generated**. `npm run compile` rebuilds it, and
-CI fails if the committed copy is stale (`npm run check:skill`).
+The skill's `scripts/validate-tour.mjs` and `scripts/open-tour.mjs` are **generated**. `npm run compile` rebuilds
+them, and CI fails if the committed copies are stale (`npm run check:skill`).
 
 ### Releasing
 

@@ -2,7 +2,7 @@
   "name": "agent-tour",
   "displayName": "Agent Tour - Review AI Changes",
   "description": "Guided, spotlighted code tours of agent-written changes, played in the real editor.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "SuryanshBVerma",
   "private": true,
   "license": "MIT",
@@ -379,7 +379,7 @@
     "package": "vsce package --out agent-tour.vsix",
     "vscode:prepublish": "npm run compile",
     "build:skill": "node scripts/build-skill.mjs",
-    "test:skill": "npm run compile && node --test skill-src/validate-tour.test.mjs",
+    "test:skill": "npm run compile && node --test skill-src/validate-tour.test.mjs skill-src/open-tour.test.mjs",
     "check:skill": "npm run compile && git diff --exit-code --stat -- ../plugins ../.claude-plugin",
     "sample-tour": "node ../plugins/code-tour/skills/code-tour/scripts/validate-tour.mjs test/fixtures/tours/2026-09-25-rate-limiting.json --root test/fixtures/sample-workspace --publish"
   },

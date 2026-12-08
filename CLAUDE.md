@@ -30,7 +30,8 @@ Log non-obvious decisions and deviations from the plan in `docs/decisions.md`.
 - `npm run compile` also rebuilds the skill's generated files (the validator bundle and the
   schema copy); commit them together with source changes. `npm run check:skill` fails if
   they are stale.
-- `npm run test:skill` runs the validator tests (`node --test`, no VS Code needed).
+- `npm run test:skill` runs the validator and hand-off script tests (`node --test`, no VS
+  Code needed; the hand-off tests use a fake `code` command).
 - `npm run package` builds `agent-tour.vsix`.
 - `npm run sample-tour` publishes the fixture tour for the sample workspace (F5 does this).
 - Releasing: bump `version` in `extension/package.json`, add a `CHANGELOG.md` section, then
@@ -55,6 +56,9 @@ Log non-obvious decisions and deviations from the plan in `docs/decisions.md`.
   was taken), uploaded by hand from the GitHub Release. Automated Marketplace publishing is
   not set up yet. The `preview` flag was removed after 0.2.1 and takes effect in the next
   release.
+- v0.2.2 (prepared, not tagged): the skill's `scripts/open-tour.mjs` lets terminal agents
+  (Claude Code, Copilot CLI) install the extension if missing, open the project in VS Code and
+  start the tour, so the plugin needs only VS Code. Manual checks 24–30 are pending (26 passed).
 - Next is Phase 4: dogfooding on real projects.
 
 ## Tour contract (summary)
