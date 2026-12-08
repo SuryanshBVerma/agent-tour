@@ -22,24 +22,23 @@ Installing this extension also gives **GitHub Copilot Chat** the `code-tour` ski
 nothing else to set up. Copilot makes a tour on its own after a large change it drove, or
 whenever you ask: *"give me a tour of what you changed"*.
 
-Using **Claude Code** or **Copilot CLI**? Install the same skill as a plugin from the
-project's repository.
-
-Claude Code (inside a session):
+Using **Claude Code**? Install the same skill with one command:
 
 ```
-/plugin marketplace add SuryanshBVerma/agent-tour
-/plugin install code-tour@agent-tour
+npx github:SuryanshBVerma/agent-tour
 ```
 
-Copilot CLI:
+Claude then writes the tour and opens it in VS Code itself, installing this extension if it is
+missing.
+
+Using **Copilot CLI**? Install the skill as a plugin:
 
 ```
 copilot plugin marketplace add SuryanshBVerma/agent-tour
 copilot plugin install code-tour@agent-tour
 ```
 
-The skill's validator needs **Node.js 18 or later** on your `PATH`.
+The skill's scripts need **Node.js 18 or later** on your `PATH`.
 
 ## In the editor
 | Key | Action |

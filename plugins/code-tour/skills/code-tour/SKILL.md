@@ -281,12 +281,38 @@ node "<this skill's folder>/scripts/validate-tour.mjs" "<draft path>" --publish
 ```
 
 ## 6. Hand it over
+How you hand over depends on where you run.
+
+**Inside VS Code** (Copilot Chat or another chat panel in the editor), the extension is
+already there:
 - The extension notices the published tour and offers to start it (by default it shows a
   "Start Tour" notification), so normally no command is needed. This includes tours you
   made on your own initiative after a change.
 - Only if the user asked for the tour itself ("walk me through it", "give me a tour"),
   start it right away:
   `code --open-url "vscode://SuryanshBVerma.agent-tour/start?id=<id>"`
+
+**From a terminal agent** (Claude Code, Copilot CLI, or any agent outside VS Code's chat),
+always run the hand-off script from the same workspace root right after publishing:
+
+```bash
+node "<this skill's folder>/scripts/open-tour.mjs"
+```
+
+It needs only VS Code on this machine. It installs the Agent Tour extension from the VS Code
+Marketplace if it is missing, focuses the VS Code window that has this folder open (or opens
+one), and starts the tour. It uses the VS Code profile the folder opens in; add
+`--profile "<name>"` if the user names a different one. Add `--root "<workspace root>"` if you
+used it when publishing, and `--no-install` if the user does not want extensions installed. Report what its last line says:
+- `STARTED`: the tour is playing in VS Code. If you saw `EXTENSION: installed`, say that you
+  installed the Agent Tour extension.
+- Exit code 3 (`VS Code not found`): tell the user the tour is ready and needs VS Code; once
+  it is installed, they can ask you to open it again.
+- Exit code 4 (extension missing or install failed): pass on the install command or the
+  `.vsix` link it prints.
+- Exit code 1: nothing is published for this folder; publish again from the workspace root.
+
+Then, either way:
 - Tell the user in one or two lines, naming the risks you flagged. For example: *"I published
   a 7-step tour of the change. Start it from the notification, or from Agent Tours in the
   Explorer. It flags two risks: the cache TTL and the retry

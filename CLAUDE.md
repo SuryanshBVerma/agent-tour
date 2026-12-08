@@ -13,8 +13,9 @@ Log non-obvious decisions and deviations from the plan in `docs/decisions.md`.
 ## Layout
 - `extension/`: VS Code extension (TypeScript). `extension/schema/tour.schema.json` is the
   canonical tour contract.
-- `plugins/code-tour/`: the agent skill as a plugin for Claude Code and Copilot CLI (listed in
-  `.claude-plugin/marketplace.json`). The skill itself is `plugins/code-tour/skills/code-tour/`
+- `plugins/code-tour/`: the agent skill as a plugin for Copilot CLI (listed in
+  `.claude-plugin/marketplace.json`). Claude Code users install the skill with
+  `npx github:SuryanshBVerma/agent-tour` (`bin/agent-tour.mjs` and the root `package.json`). The skill itself is `plugins/code-tour/skills/code-tour/`
   (SKILL.md, validator, examples), and the build copies it into the extension, which contributes
   it to Copilot Chat via `chatSkills`. Its
   `schema/tour.schema.json` is a build-time copy of the extension schema. Never edit the copy.
@@ -30,7 +31,8 @@ Log non-obvious decisions and deviations from the plan in `docs/decisions.md`.
 - `npm run compile` also rebuilds the skill's generated files (the validator bundle and the
   schema copy); commit them together with source changes. `npm run check:skill` fails if
   they are stale.
-- `npm run test:skill` runs the validator tests (`node --test`, no VS Code needed).
+- `npm run test:skill` runs the validator and hand-off script tests (`node --test`, no VS
+  Code needed; the hand-off tests use a fake `code` command).
 - `npm run package` builds `agent-tour.vsix`.
 - `npm run sample-tour` publishes the fixture tour for the sample workspace (F5 does this).
 - Releasing: bump `version` in `extension/package.json`, add a `CHANGELOG.md` section, then
@@ -55,6 +57,10 @@ Log non-obvious decisions and deviations from the plan in `docs/decisions.md`.
   was taken), uploaded by hand from the GitHub Release. Automated Marketplace publishing is
   not set up yet. The `preview` flag was removed after 0.2.1 and takes effect in the next
   release.
+- v0.2.2 (prepared, not tagged): the skill's `scripts/open-tour.mjs` lets terminal agents
+  (Claude Code, Copilot CLI) install the extension if missing, open the project in VS Code and
+  start the tour, so Claude Code needs only VS Code. Claude Code installs the skill with
+  `npx github:SuryanshBVerma/agent-tour`; the Claude Code plugin is no longer documented. Manual checks 24–30 are pending (26 passed).
 - Next is Phase 4: dogfooding on real projects.
 
 ## Tour contract (summary)

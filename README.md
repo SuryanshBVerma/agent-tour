@@ -74,19 +74,33 @@ so Copilot doesn't see it twice.
 > another VS Code profile, add `--profile "<name>"`. Otherwise, start links fail with
 > *"The extension 'SuryanshBVerma.agent-tour' cannot be installed because it was not found"*.
 
-### Claude Code or Copilot CLI: add the plugin
+### Claude Code: one command
 
-Install the extension as above (it plays the tours), then add the skill as a plugin from this
-repository.
-
-Claude Code, inside a session:
-
-```
-/plugin marketplace add SuryanshBVerma/agent-tour
-/plugin install code-tour@agent-tour
+```bash
+npx github:SuryanshBVerma/agent-tour
 ```
 
-Copilot CLI:
+This copies the `code-tour` skill into `~/.claude/skills/code-tour`, where every Claude Code
+session finds it. Add `--project` to install it into the current project's `.claude/skills`
+instead. Run the same command again to update, or add `uninstall` to remove it. If you installed
+the earlier `code-tour@agent-tour` Claude Code plugin, uninstall it so Claude doesn't see the skill
+twice.
+
+You only need **VS Code** and **Node.js 18 or later** on the same machine; you don't have to
+install the extension first. After Claude publishes a tour, the skill runs its hand-off script,
+which:
+
+- installs the Agent Tour extension from the VS Code Marketplace if it is missing (Claude Code
+  asks before running the command; ask for a tour "without installing anything" to skip this),
+- focuses the VS Code window that has the project open, or opens one, and
+- starts the tour.
+
+VS Code has to open the same folder Claude works in (normally the Git top level). If `code` is
+not on your `PATH`, the script also looks in VS Code's default install locations. It checks and
+installs the extension in the VS Code profile that folder opens in; set `AGENT_TOUR_CODE_CLI` to
+the command of another build, such as VS Code Insiders.
+
+### Copilot CLI: add the plugin
 
 ```bash
 copilot plugin marketplace add SuryanshBVerma/agent-tour
@@ -96,9 +110,7 @@ copilot plugin marketplace add SuryanshBVerma/agent-tour
 copilot plugin install code-tour@agent-tour
 ```
 
-The skill's validator needs **Node.js 18 or later** on your `PATH`.
-
-### Without a marketplace
+### Offline or by hand
 
 Every [release](https://github.com/SuryanshBVerma/agent-tour/releases/latest) also has
 [`agent-tour.vsix`](https://github.com/SuryanshBVerma/agent-tour/releases/latest/download/agent-tour.vsix)
@@ -193,13 +205,14 @@ workspace with a sample tour.
 |---|---|
 | `extension/src/` | The extension: player, spotlight, cards, store, anchor resolver, tree |
 | `extension/schema/tour.schema.json` | The tour format (canonical) |
-| `extension/skill-src/` | Source of the skill's validator CLI |
-| `plugins/code-tour/` | The skill as a plugin for Claude Code and Copilot CLI; the skill itself is in `skills/code-tour/` (`SKILL.md`, bundled validator, schema copy, examples) |
-| `.claude-plugin/marketplace.json` | The plugin marketplace this repository serves |
+| `extension/skill-src/` | Source of the skill's scripts (validator, VS Code hand-off) |
+| `bin/agent-tour.mjs`, `package.json` | The `npx github:SuryanshBVerma/agent-tour` installer that copies the skill into Claude Code's skills folder |
+| `plugins/code-tour/` | The skill as a plugin for Copilot CLI; the skill itself is in `skills/code-tour/` (`SKILL.md`, bundled validator and VS Code hand-off scripts, schema copy, examples) |
+| `.claude-plugin/marketplace.json` | The plugin marketplace this repository serves (used by Copilot CLI) |
 | `docs/` | Implementation plan, decision log, manual test checklists |
 
-`plugins/code-tour/skills/code-tour/scripts/validate-tour.mjs` is **generated**. `npm run compile` rebuilds it, and
-CI fails if the committed copy is stale (`npm run check:skill`).
+The skill's `scripts/validate-tour.mjs` and `scripts/open-tour.mjs` are **generated**. `npm run compile` rebuilds
+them, and CI fails if the committed copies are stale (`npm run check:skill`).
 
 ### Releasing
 
@@ -214,7 +227,9 @@ CI fails if the committed copy is stale (`npm run check:skill`).
    GitHub Release with that version's changelog section as notes.
 4. Upload the release's `agent-tour.vsix` to the
    [Marketplace](https://marketplace.visualstudio.com/manage/publishers/SuryanshBVerma). This step
-   is manual for now. The plugin needs no step: Claude Code and Copilot CLI read it from `main`.
+   is manual for now. The skill installer and the Copilot CLI plugin need no step: both read
+   `main`, so they update as soon as it is pushed. `npx github:SuryanshBVerma/agent-tour#vX.Y.Z`
+   installs a fixed release instead.
 
 Every push and pull request also runs [CI](.github/workflows/ci.yml) on Ubuntu and Windows, against
 VS Code 1.90 and the latest stable release, and uploads the built `.vsix` as a workflow artifact.

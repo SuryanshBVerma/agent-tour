@@ -3,7 +3,18 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.2] - 2026-12-07
+
+### Added
+- **One-command install for Claude Code:** `npx github:SuryanshBVerma/agent-tour` copies the
+  skill into `~/.claude/skills` (`--project` for the current project, `uninstall` to remove it).
+  It replaces the Claude Code plugin instructions; the plugin stays for Copilot CLI.
+- **Claude Code and Copilot CLI open the tour in VS Code themselves.** After publishing, the
+  skill's new `open-tour.mjs` script finds VS Code, installs the Agent Tour extension from the
+  Marketplace if it is missing, focuses the window that has the project open (or opens one),
+  and starts the tour. VS Code is the only thing you need to have installed.
+  `--no-install` reports a missing extension instead of installing it. Copilot Chat inside
+  VS Code hands over exactly as before.
 
 ### Changed
 - The Marketplace listing no longer carries the **Preview** badge.

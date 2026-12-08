@@ -46,4 +46,20 @@ Run these in a real Git repository (the sample workspace is not one), with a tou
 |---|---|---|---|
 | 21 | The Marketplace install brings the skill: `code-tour` is listed in Copilot's **Configure Skills** | Install from the Marketplace in a clean profile with no manual skill copies | |
 | 22 | Copilot uses the bundled skill end to end (validator runs from the extension's folder, tour publishes and starts) | Ask Copilot Chat "give me a tour of what you changed" after a multi-file change | |
-| 23 | The Claude Code plugin installs and its skill runs | `/plugin marketplace add SuryanshBVerma/agent-tour`, `/plugin install code-tour@agent-tour`, then ask for a tour | |
+| 23 | The Copilot CLI plugin installs and its skill runs | `copilot plugin marketplace add SuryanshBVerma/agent-tour`, `copilot plugin install code-tour@agent-tour`, then ask for a tour | |
+
+## v0.2.2 additions (terminal agents open VS Code)
+
+Run each from Claude Code in a plain terminal (not VS Code's), with the skill installed by
+`npx github:SuryanshBVerma/agent-tour` (check 31), after asking for a tour of a project. Note the start-up time where relevant.
+
+| # | Check | How | Result |
+|---|---|---|---|
+| 24 | VS Code closed: a window opens on the project and the tour starts | Quit VS Code, ask for a tour | |
+| 25 | A window already open on the project is focused and the tour starts there | Open the project in VS Code, switch back to the terminal, ask for a tour | |
+| 26 | VS Code open on another folder only: a new window opens on the project and the tour starts in it, not in the other window | Open a different folder, ask for a tour | Pass 2026-12-07 (script run by hand, VS Code 1.149, Windows, `--profile Trivium`): new window, link received about 2 s after launch, tour started |
+| 27 | Extension missing: it is installed, then the tour starts without a reload | Uninstall Agent Tour, ask for a tour | |
+| 28 | `--no-install` with the extension missing prints the install command and opens nothing | Uninstall Agent Tour, ask for a tour "without installing anything" | |
+| 29 | A project that opens in a non-default profile is checked and opened in that profile, without installing into Default | Associate the project with a profile, keep the extension only there, ask for a tour | |
+| 30 | Claude Code inside VS Code's integrated terminal: the tour starts in that same window | Run `claude` in the project's integrated terminal, ask for a tour | |
+| 31 | `npx github:SuryanshBVerma/agent-tour` installs the skill and a new Claude Code session lists it | Run it, start `claude`, run `/skills` or ask for a tour | |

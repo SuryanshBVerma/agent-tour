@@ -26,15 +26,15 @@ If the project opens in another profile (the gear icon at the bottom left shows 
 add `--profile "<name>"`. Otherwise start links fail with
 *"The extension 'SuryanshBVerma.agent-tour' cannot be installed because it was not found"*.
 
-## 2. Claude Code or Copilot CLI: load the plugin from this folder
-Register this repository folder as a local plugin marketplace, then install the plugin.
-Claude Code reads the files directly, so edits here take effect in the next session (or
-after `/reload-plugins`):
+## 2. Claude Code: install the skill from this folder
+Run the installer from this checkout (`npx` accepts a local path as well as `github:`):
 
 ```
-/plugin marketplace add D:/Projects/code-tour
-/plugin install code-tour@agent-tour
+npx D:/Projects/code-tour
 ```
+
+It copies the skill into `~/.claude/skills/code-tour`. Run it again after rebuilding to pick up
+changes, then start a new Claude Code session. `npx D:/Projects/code-tour uninstall` removes it.
 
 Copilot CLI: `copilot plugin marketplace add D:/Projects/code-tour`, then install
 `code-tour@agent-tour`.
@@ -50,6 +50,10 @@ per workspace, and a new tour replaces the previous one.
   notification appears when the tour is published.
 - **Manually:** run **Agent Tour: Start Tour...**, or click a step in **Explorer → Agent Tours**.
 - **By link:** `code --open-url "vscode://SuryanshBVerma.agent-tour/start?id=<id>"`.
+- **From Claude Code or Copilot CLI:** the skill runs `open-tour.mjs` after publishing. It
+  installs the extension if missing, focuses or opens the project's VS Code window, and starts
+  the tour. To try it by hand from the project root:
+  `node D:/Projects/code-tour/plugins/code-tour/skills/code-tour/scripts/open-tour.mjs`.
 
 Keys while a tour plays: `Alt+]` next, `Alt+[` previous, `Alt+H` show the card again, `Alt+D`
 side-by-side diff, `Esc` stop. The log is in **Output → Agent Tour**.

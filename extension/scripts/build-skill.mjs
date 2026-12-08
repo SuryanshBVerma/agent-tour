@@ -3,9 +3,10 @@
 //
 // Committed outputs (CI fails if they are stale, see `npm run check:skill`):
 //   plugins/code-tour/skills/code-tour/scripts/validate-tour.mjs  bundled validator, plain node
+//   plugins/code-tour/skills/code-tour/scripts/open-tour.mjs      bundled VS Code hand-off, plain node
 //   plugins/code-tour/skills/code-tour/schema/tour.schema.json    copy of the canonical schema
 //   plugins/code-tour/plugin.json, plugins/code-tour/.claude-plugin/plugin.json,
-//   .claude-plugin/marketplace.json                               "version" synced from package.json
+//   .claude-plugin/marketplace.json, package.json (repo root)    "version" synced from package.json
 //
 // Git-ignored outputs, packaged into the .vsix:
 //   extension/skills/code-tour/  the skill, contributed to Copilot Chat via `chatSkills`
@@ -25,8 +26,12 @@ mkdirSync(join(skillDir, "scripts"), { recursive: true });
 mkdirSync(join(skillDir, "schema"), { recursive: true });
 
 await build({
-  entryPoints: [join(extensionDir, "skill-src", "validate-tour.ts")],
-  outfile: join(skillDir, "scripts", "validate-tour.mjs"),
+  entryPoints: [
+    join(extensionDir, "skill-src", "validate-tour.ts"),
+    join(extensionDir, "skill-src", "open-tour.ts"),
+  ],
+  outdir: join(skillDir, "scripts"),
+  outExtension: { ".js": ".mjs" },
   bundle: true,
   platform: "node",
   format: "esm",
@@ -50,6 +55,8 @@ function syncVersion(file, apply) {
 for (const manifest of [join(pluginDir, "plugin.json"), join(pluginDir, ".claude-plugin", "plugin.json")]) {
   syncVersion(manifest, (json) => { json.version = version; });
 }
+// The root package.json is the `npx github:SuryanshBVerma/agent-tour` skill installer.
+syncVersion(join(repo, "package.json"), (json) => { json.version = version; });
 syncVersion(join(repo, ".claude-plugin", "marketplace.json"), (json) => {
   json.metadata.version = version;
   for (const plugin of json.plugins) plugin.version = version;

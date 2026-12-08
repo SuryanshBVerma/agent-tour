@@ -1,0 +1,29 @@
+{
+  "name": "agent-tour-skill",
+  "version": "0.2.2",
+  "description": "Installs the code-tour skill for Claude Code: the agent writes a guided tour of its changes and plays it in VS Code with the Agent Tour extension.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "agent-tour": "bin/agent-tour.mjs"
+  },
+  "files": [
+    "bin/agent-tour.mjs",
+    "plugins/code-tour/skills/code-tour/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SuryanshBVerma/agent-tour.git"
+  },
+  "homepage": "https://github.com/SuryanshBVerma/agent-tour#readme",
+  "keywords": [
+    "claude-code",
+    "agent-skills",
+    "code-tour",
+    "code-review",
+    "vscode"
+  ]
+}
